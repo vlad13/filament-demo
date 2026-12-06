@@ -123,7 +123,7 @@ class CheckoutController extends Controller
 
     public function processCheckout(Request $request)
     {
-        $validator = Validator::make($request->all(), [
+        $rules = [
             'email' => 'required|email',
             'has_physical_products' => 'sometimes|in:0,1',
             'shipping_address' => 'required_if:has_physical_products,1|string',
@@ -141,9 +141,12 @@ class CheckoutController extends Controller
             'postal_code' => 'nullable|string|max:20',
             'vat_number' => 'nullable|string|max:20',
             'payment_method' => 'required|string',
-            'recipient_name' => 'required_if:dropship,on|string',
-            'recipient_email' => 'required_if:dropship,on|email',
-        ]);
+        ];
+        if ($request->post('dropship') == 'on') {
+            $rules['recipient_name'] = 'string';
+            $rules['recipient_email'] = 'email';
+        }
+        $validator = Validator::make($request->all(), $rules);
 
         if ($validator->fails()) {
             return redirect()->back()
